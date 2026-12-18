@@ -1,0 +1,41 @@
+name: Node
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_branch:
+        required: true
+        default: "release/1.0.0"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: node
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.release_branch }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install
+        run: npm install
+
+      - name: Check
+        run: node --check src/index.js
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build Docker image
+        run: docker build -t api-node:latest .
+
+      - name: Run Docker container
+        run: docker run -d --name api-node -p 8080:8080 api-node:latest
+
+      - name: Health check
+        run: curl -f --retry 10 --retry-all-errors --retry-delay 2 http://localhost:8080/healthy
