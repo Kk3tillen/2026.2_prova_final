@@ -1,5 +1,16 @@
 name: Node
 
+on:
+  push:
+    branches:
+      - "feature/**"
+    paths:
+      - "node/src/**"
+      - "node/Dockerfile"
+      - "node/.dockerignore"
+      - "node/docker-compose*.yml"
+      - "node/package.json"
+      - "node/package-lock.json"
 
 jobs:
   build:
@@ -19,3 +30,6 @@ jobs:
 
       - name: Check
         run: node --check src/index.js
+
+      - name: Unit tests
+        run: npm test
